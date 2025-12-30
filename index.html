@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gaieve - تطبيق ويب</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.json">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .app-header {
+            background: rgba(79, 70, 229, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .install-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .install-btn:hover {
+            background: #0da271;
+            transform: scale(1.05);
+        }
+        
+        .website-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+        
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        
+        .control-btn {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .control-btn:hover {
+            background: #4338ca;
+            transform: translateY(-3px);
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1001;
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+            background: rgba(0,0,0,0.7);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .app-header {
+                padding: 12px 15px;
+            }
+            
+            .install-btn {
+                padding: 8px 15px;
+                font-size: 0.8rem;
+            }
+            
+            .controls {
+                bottom: 10px;
+                padding: 12px 20px;
+                gap: 10px;
+            }
+            
+            .control-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="app-header">
+            <div class="logo">
+                <span>📱</span>
+                <span>Gaieve App</span>
+            </div>
+            <button class="install-btn" id="installBtn">
+                <span>➕</span>
+                <span>تثبيت التطبيق</span>
+            </button>
+        </div>
+        
+        <div class="website-container">
+            <div class="loader" id="loader">
+                <div class="spinner"></div>
+                <p>جاري تحميل Gaieve...</p>
+            </div>
+            <iframe 
+                src="https://gaieve.vercel.app/" 
+                id="websiteFrame"
+                allow="geolocation; microphone; camera"
+                allowfullscreen
+                onload="hideLoader()">
+            </iframe>
+        </div>
+        
+        <div class="controls">
+            <button class="control-btn" onclick="refreshSite()" title="تحديث">🔄</button>
+            <button class="control-btn" onclick="openInNewTab()" title="فتح في نافذة جديدة">🌐</button>
+            <button class="control-btn" onclick="shareApp()" title="مشاركة">📤</button>
+            <button class="control-btn" onclick="goHome()" title="الرئيسية">🏠</button>
+        </div>
+        
+        <div class="toast" id="toast"></div>
+    </div>
+
+    <script>
+        // إعدادات التطبيق
+        let deferredPrompt;
+        const toast = document.getElementById('toast');
+        const loader = document.getElementById('loader');
+        
+        // إظهار رسالة
+        function showToast(message, duration = 3000) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, duration);
+        }
+        
+        // إخفاء شاشة التحميل
+        function hideLoader() {
+            loader.style.display = 'none';
+        }
+        
+        // تحديث الموقع
+        function refreshSite() {
+            document.getElementById('websiteFrame').src += '';
+            showToast('جاري تحديث الصفحة...');
+        }
+        
+        // فتح في نافذة جديدة
+        function openInNewTab() {
+            window.open('https://gaieve.vercel.app/', '_blank');
+        }
+        
+        // العودة للرئيسية
+        function goHome() {
+            document.getElementById('websiteFrame').src = 'https://gaieve.vercel.app/';
+        }
+        
+        // مشاركة التطبيق
+        function shareApp() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Gaieve App',
+                    text: 'جرب تطبيق Gaieve!',
+                    url: window.location.href
+                }).then(() => {
+                    showToast('تمت المشاركة بنجاح!');
+                });
+            } else {
+                // نسخ الرابط
+                navigator.clipboard.writeText(window.location.href);
+                showToast('تم نسخ الرابط إلى الحافظة!');
+            }
+        }
+        
+        // حدث تثبيت PWA
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showToast('اضغط على زر التثبيت لإضافة التطبيق إلى شاشتك');
+            
+            // إظهار زر التثبيت
+            document.getElementById('installBtn').style.display = 'flex';
+        });
+        
+        // زر التثبيت
+        document.getElementById('installBtn').addEventListener('click', async () => {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                
+                if (outcome === 'accepted') {
+                    showToast('🎉 تم تثبيت التطبيق بنجاح!');
+                    document.getElementById('installBtn').style.display = 'none';
+                }
+                deferredPrompt = null;
+            }
+        });
+        
+        // التحقق من أننا في وضع التطبيق
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            showToast('مرحباً بك في تطبيق Gaieve!');
+        }
+        
+        // التعامل مع حالة الاتصال
+        window.addEventListener('online', () => {
+            showToast('✅ متصل بالإنترنت');
+        });
+        
+        window.addEventListener('offline', () => {
+            showToast('⚠️ أنت غير متصل بالإنترنت');
+        });
+        
+        // إخفاء شاشة التحميل بعد 3 ثواني كحد أقصى
+        setTimeout(hideLoader, 3000);
+    </script>
+</body>
+</html>
